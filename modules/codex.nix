@@ -34,6 +34,8 @@ in
     enable = true;
     package = codex;
     enableMcpIntegration = true;
+    # Merged into the writable config.toml on each switch; declared keys win.
     mutableSettings = true;
+    settings.model = "gpt-6.3-astra";
   };
 }

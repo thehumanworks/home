@@ -17,6 +17,17 @@ let
     echo '{ "name": "tsserver-bun-scripts", "main": "index.js" }' > $dir/package.json
   '';
 
+  # SANY, the TLA+ parser, on a JRE cut down to the Java modules it needs: the
+  # full JDK behind pkgs.tlaplus18 is ~340 MiB. `tlc` comes from the devshells.
+  tlaJar = pkgs.tlaplus18.src;
+  tlaJre = pkgs.jre_minimal.override {
+    modules = [ "java.base" "java.sql" ];
+  };
+  tlaStandardModules = pkgs.runCommand "tla-standard-modules" { nativeBuildInputs = [ pkgs.unzip ]; } ''
+    mkdir -p $out
+    unzip -j ${tlaJar} 'tla2sany/StandardModules/*.tla' -d $out
+  '';
+
   # Indentation per language convention (PEP 8, rustfmt, Prettier, Google shell
   # style, nixfmt). Set in after/ftplugin so it overrides the runtime's ftplugins;
   # a project's .editorconfig is applied after that and still wins.
@@ -93,6 +104,7 @@ in
     extraFiles = indentFiles // {
       "lua/standalone_scripts/uv.lua".source = ./nixvim/lua/standalone_scripts/uv.lua;
       "lua/standalone_scripts/bun.lua".source = ./nixvim/lua/standalone_scripts/bun.lua;
+      "lua/tla_ls.lua".source = ./nixvim/lua/tla_ls.lua;
       "lua/schemastore_toml.lua".source = ./nixvim/lua/schemastore_toml.lua;
     };
 
@@ -139,6 +151,7 @@ in
         query
         regex
         rust
+        tlaplus
         toml
         tsx
         typescript
@@ -240,6 +253,26 @@ in
         };
 
         bashls.enable = true;
+
+        # TLA+ and PlusCal: completion, definitions and hover, with diagnostics
+        # from SANY on open and save (see nixvim/lua/tla_ls.lua).
+        tla_ls = {
+          enable = true;
+          package = null;
+          config = {
+            filetypes = [ "tla" ];
+            root_markers = [ ".git" ];
+            cmd.__raw = ''
+              require('tla_ls').cmd({
+                stdlib = '${tlaStandardModules}',
+                sany = {
+                  '${tlaJre}/bin/java', '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1',
+                  '-DTLA-Library=${tlaStandardModules}', '-cp', '${tlaJar}', 'tla2sany.SANY',
+                },
+              })
+            '';
+          };
+        };
 
         # Nix, with completion for nixpkgs and for this Home Manager config's options.
         nixd = {

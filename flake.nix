@@ -1,6 +1,8 @@
 {
   description = "Home Manager configuration of tomas";
 
+  inputs.nixpkgs.url = "https://flakehub.com/f/DeterminateSystems/nixpkgs-weekly/0.1";
+
   inputs.home-manager.url = "github:nix-community/home-manager";
   inputs.home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
@@ -14,7 +16,7 @@
   inputs.brain.inputs.nixpkgs.follows = "nixpkgs";
   inputs.brain.inputs.home-manager.follows = "home-manager";
 
-  inputs.tny.url = "github:thehumanworks/tny";
+  inputs.tny.url = "github:thehumanworks/tny/v1.3.14";
   inputs.tny.inputs.nixpkgs.follows = "nixpkgs";
 
   outputs =

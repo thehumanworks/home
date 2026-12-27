@@ -3,13 +3,13 @@ let
   # Keep nixpkgs' wrapper and Linux fixups, but pin Anthropic's latest binaries.
   # https://downloads.claude.ai/claude-code-releases/<version>/manifest.zst.json
   hashes = {
-    darwin-arm64 = "c9458c623c8ed12e01f97fd75e7bacb5e401a624b7da2ede0c346e44d30541a3";
-    linux-x64 = "1f7663578db0a763a9cc295f4176fdcf9c680c019345f4925a77e35f43a3553e";
-    linux-arm64 = "051e9b4128d7d97658950b0a9d0f86d9dafdfa202c2c2cd9442cae1dbbfa9b1a";
+    darwin-arm64 = "10d701d71c8f1905ae74e59ce61f726a2a2e728f4759c0d3d8e700e15ea6d817";
+    linux-x64 = "b6c7bb2d1f4e027908d26d995486368c4e28b394a9f2534d3dadfbc1660b3612";
+    linux-arm64 = "06b31a022bdd171be6f45e47456ef284a6f0219c697a7ca806373a8c97e5d3fa";
   };
   claude-code = pkgs.claude-code.override {
     manifest = {
-      version = "2.1.346";
+      version = "2.1.358";
       platforms = lib.mapAttrs (_: checksum: {
         binary = "claude.zst";
         inherit checksum;
@@ -18,13 +18,18 @@ let
   };
 
   modelSettings = {
-    model = "claude-opus-5-5";
+    model = "claude-opus-5-6";
+    # Used unless the Agent call or the subagent's own definition names a model.
+    env.CLAUDE_CODE_SUBAGENT_MODEL = "claude-sonnet-5-6";
     attribution = {
       commit = "";
       pr = "";
       sessionUrl = false;
     };
     modelSettings = {
+      "claude-opus-5-6" = {
+        effortLevel = "high";
+      };
       "claude-opus-5-5" = {
         effortLevel = "xhigh";
       };
@@ -33,12 +38,12 @@ let
       };
     };
     switchModelsOnFlag = false;
-    effortLevel = "xhigh";
+    effortLevel = "high";
     advisorModel = "fable";
     alwaysThinkingEnabled = true;
     outputStyle = "Default";
     showThinkingSummaries = true;
-    teammateDefaultModel = "claude-opus-5-5";
+    teammateDefaultModel = "claude-opus-5-6";
   };
 
   harnessSettings = {

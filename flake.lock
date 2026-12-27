@@ -30,11 +30,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797579497,
-        "narHash": "sha256-u7rsfuxURadPpvUvrwLwlcmJAs157VMQC1XgPAESSA0=",
+        "lastModified": 1798302968,
+        "narHash": "sha256-jUxMUQjLVcKN42dlJ9asKGbQRe0zuuQEWRxLEMNJtic=",
         "owner": "catppuccin",
         "repo": "nix",
-        "rev": "f487f55be3ef07adbd74b6bb26522a9c16b64b46",
+        "rev": "866d2ed4c1f72c0ace53edfbfbc970971c635c70",
         "type": "github"
       },
       "original": {
@@ -71,11 +71,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798081427,
-        "narHash": "sha256-jG8yArUAT/y+3AZhlIkb5jQvKiLwk5zS7Osvq5U5FvY=",
+        "lastModified": 1798249372,
+        "narHash": "sha256-yM6W4sQ/zq3zhPxuGWHf+3YWEmdH2kLDiOzrBLToFt4=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "46141248e1f027240150fe3c140c25ec66523efa",
+        "rev": "b6cc56a63aff4bbf35f9b147820d3ff55a4acdce",
         "type": "github"
       },
       "original": {
@@ -94,8 +94,8 @@
         "url": "https://api.flakehub.com/f/pinned/DeterminateSystems/nixpkgs-weekly/0.1.1139489%2Brev-a349d4b3ce421fa2a68b233bf13609665ebf0884/01a29c3d-cad1-7c41-99a9-b5800f7170fd/source.tar.gz"
       },
       "original": {
-        "id": "nixpkgs",
-        "type": "indirect"
+        "type": "tarball",
+        "url": "https://flakehub.com/f/DeterminateSystems/nixpkgs-weekly/0.1"
       }
     },
     "nixvim": {
@@ -173,15 +173,16 @@
         "rex": "rex"
       },
       "locked": {
-        "lastModified": 1798209021,
-        "narHash": "sha256-yfCzkh81+fm4HXEKl93CFH+E3HpQaJyh4VuGgiC0M+Y=",
+        "lastModified": 1798275436,
+        "narHash": "sha256-yFgeA6LuE9sMyo13nAUwD57nwxlGtm9dK9KQYMTy90w=",
         "owner": "thehumanworks",
         "repo": "tny",
-        "rev": "630b4033a9386dfbe4ef713eb1b8fc965940770a",
+        "rev": "96ed919a9a5f5e1959c434debe949c21f61477c9",
         "type": "github"
       },
       "original": {
         "owner": "thehumanworks",
+        "ref": "v1.3.14",
         "repo": "tny",
         "type": "github"
       }

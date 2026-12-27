@@ -15,6 +15,7 @@
     ./modules/core.nix
     ./modules/direnv.nix
     ./modules/dev-tools.nix
+    ./modules/devin.nix
     ./modules/fnox.nix
     ./modules/git.nix
     ./modules/nh.nix
