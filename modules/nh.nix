@@ -15,8 +15,8 @@ let
     # Pass the flake explicitly: NH_FLAKE is only present in shells started after a switch.
     # --no-rom for the same reason as NH_ROM below.
     text = ''
-      # CODEX_SKIP_UPDATE=1 or DEVIN_SKIP_UPDATE=1 rebuild keeps that tool's saved
-      # version even when online.
+      # CODEX_SKIP_UPDATE=1, DEVIN_SKIP_UPDATE=1 or TNY_SKIP_UPDATE=1 rebuild keeps
+      # that tool's saved version even when online.
       update_pins=true
       for arg in "$@"; do
         case "$arg" in
@@ -25,15 +25,15 @@ let
           -[nhVU]*|-[^-]*[nhVU]*) update_pins=false ;;
         esac
       done
-      if [[ "$update_pins" == true && "''${CODEX_SKIP_UPDATE:-0}" != 1 ]]; then
-        ${pkgs.python313.interpreter} -I ${./update-codex.py} \
-          ${lib.escapeShellArg "${flakeDir}/modules/codex-release.json"} ${pkgs.stdenv.hostPlatform.system} \
-          || echo "rebuild: Codex update skipped, using the saved version" >&2
-      fi
       if [[ "$update_pins" == true && "''${DEVIN_SKIP_UPDATE:-0}" != 1 ]]; then
         ${pkgs.python313.interpreter} -I ${./update-devin.py} \
           ${lib.escapeShellArg "${flakeDir}/modules/devin-release.json"} ${pkgs.stdenv.hostPlatform.system} \
           || echo "rebuild: Devin update skipped, using the saved version" >&2
+      fi
+      if [[ "$update_pins" == true && "''${TNY_SKIP_UPDATE:-0}" != 1 ]]; then
+        ${pkgs.python313.interpreter} -I ${./update-tny.py} \
+          ${lib.escapeShellArg "${flakeDir}/flake.nix"} \
+          || echo "rebuild: tny update skipped, using the saved version" >&2
       fi
 
       exec ${lib.getExe cfg.package} home switch --no-rom ${lib.escapeShellArg cfg.flake} "$@"

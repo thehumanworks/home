@@ -94,6 +94,13 @@ in
         };
       };
 
+      secrets = {
+        EXA_API_KEY = {
+          value = "EXA_API_KEY";
+          env = true;
+        };
+      };
+
       profiles.govee = {
         default_provider = "doppler-govee";
         providers.doppler-govee = {

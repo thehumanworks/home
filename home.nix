@@ -10,7 +10,6 @@
     ./modules/atuin.nix
     ./modules/brain.nix
     ./modules/claude.nix
-    ./modules/codex.nix
     ./modules/caffeinate.nix
     ./modules/core.nix
     ./modules/direnv.nix

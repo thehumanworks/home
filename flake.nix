@@ -16,7 +16,9 @@
   inputs.brain.inputs.nixpkgs.follows = "nixpkgs";
   inputs.brain.inputs.home-manager.follows = "home-manager";
 
-  inputs.tny.url = "github:thehumanworks/tny";
+  # Releases are tagged off main, whose own version stays at 1.3.0, so follow the
+  # tags. `rebuild` moves this one to the latest release (modules/update-tny.py).
+  inputs.tny.url = "github:thehumanworks/tny/v1.3.28";
   inputs.tny.inputs.nixpkgs.follows = "nixpkgs";
 
   outputs =
