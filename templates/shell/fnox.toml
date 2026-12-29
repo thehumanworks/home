@@ -1,0 +1,15 @@
+root = true
+default_provider = "doppler"
+env = "exec"
+if_missing = "error"
+
+[providers.doppler]
+type = "doppler"
+# project = "my-app"
+# config = "dev"
+
+[secrets]
+# Keep runner credentials out of child processes, even without Home Manager.
+DOPPLER_TOKEN = { env = false, if_missing = "ignore" }
+FNOX_DOPPLER_TOKEN = { env = false, if_missing = "ignore" }
+# SERVICE_TOKEN = { provider = "doppler", value = "SERVICE_TOKEN" }

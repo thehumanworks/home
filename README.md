@@ -129,33 +129,69 @@ For automatic loading in Fish, put `use flake` in `.envrc`, review the
 file and run `direnv allow`. The [project templates](templates/README.md)
 include additional tooling. Keep secrets out of the dev shell.
 
-For secrets, create an item
-in a vault shared only with the project, enable the [1Password CLI
-integration](https://www.1password.dev/cli/app-integration/) and commit a
-[fnox](https://fnox.jdx.dev/providers/1password) reference in `fnox.toml`.
+## Project secrets
 
-```toml
-root = true
-if_missing = "error"
+[fnox](https://fnox.jdx.dev/providers/doppler) reads named secrets from
+Doppler for one command. From the project directory, use the same commands
+locally and over SSH. No secret hook runs on startup or when you change
+directories.
 
-[providers.op]
-type = "1password"
-vault = "Project"
-
-[secrets]
-SERVICE_TOKEN = { provider = "op", value = "Service/credential" }
+```sh
+fnox env --describe --json     # names and injection policy
+fnox check                     # resolve required references without printing values
+fnox exec -- <command>
 ```
 
-Use `fnox exec -- <command>` only for the process that needs the secret.
-Put optional credentials in `[profiles.deploy.secrets]` and opt in with
-`fnox -P deploy exec -- <command>`. For compatible HTTP clients, use
-`env = false` and [proxy rules](https://fnox.jdx.dev/guide/proxy) restricted
-to the host, method, path and header. Run `fnox proxy run -- <client>`.
-The client sees a placeholder. Same-user code can still call credential
-tools directly. Isolate untrusted code from the host and its vault access.
+If the project defines [proxy rules](https://fnox.jdx.dev/guide/proxy),
+use `fnox proxy run -- <command>` for those credentials. Keep them
+`env = false` and restrict each rule to the required host, method, path
+and header. The client sees a placeholder. Only run trusted project code
+with access to your login.
 
-On headless Linux use a dedicated [read-only service account](https://www.1password.dev/service-accounts/security/)
-limited to the project's vault. Have the job runner supply
-`FNOX_OP_SERVICE_ACCOUNT_TOKEN` only to fnox. The config strips the bootstrap
-credential from child processes. Keep it out of shell profiles, Nix, Git,
-arguments and logs. The shell has no secret hook or cache daemon.
+### Declare project secrets
+
+Start with [fnox.toml](templates/shell/fnox.toml) from any template. Set
+the Doppler project and config once in the file and add only the names
+the project needs. For example, to read `SERVICE_TOKEN` from `my-app/dev`,
+uncomment these entries in their respective tables.
+
+```toml
+[providers.doppler]
+type = "doppler"
+project = "my-app"
+config = "dev"
+
+[secrets]
+SERVICE_TOKEN = { provider = "doppler", value = "SERVICE_TOKEN" }
+```
+
+Commit references only. Manage values in Doppler. An ignored
+`fnox.local.toml` can override older references in one checkout.
+Use `fnox env --describe --json` to check the effective provider. A command
+that specifies `--config` reads the named project file directly.
+
+Give release credentials their own provider scope and
+`[profiles.deploy.secrets]`. Use `fnox -P deploy check` only when that
+profile exists and access is needed. Access never grants permission to deploy.
+
+### Authentication
+
+- **This Mac and SSH into it** use the existing Cloud KMS-encrypted login in
+  `~/.config/fnox/doppler.local.toml`. The file stays outside Git and the
+  Nix store. fnox 1.52+ [merges the login](https://fnox.jdx.dev/guide/config-files#merge-providers)
+  with each project's `[providers.doppler]`. The login requires access to
+  the KMS key through Google Application Default Credentials. Home Manager
+  preserves the private file across switches. Keep a private backup.
+- **On a fresh machine** use [`doppler login`](https://docs.doppler.com/docs/cli)
+  once. The Mac starts with an empty local login file. No `doppler setup`
+  is necessary when the project and config are in `fnox.toml`.
+- **For headless jobs and Codex Cloud** give fnox a read-only
+  [service token](https://docs.doppler.com/docs/service-tokens) scoped to
+  the required test config through `FNOX_DOPPLER_TOKEN` or `DOPPLER_TOKEN`.
+  Use an isolated runner because the Mac's configured login takes precedence
+  over these variables. Home Manager and the templates strip both variables
+  from `fnox exec` children. Keep tokens out of arguments, shell profiles,
+  logs and Nix expressions.
+
+Existing 1Password references and encrypted `.env` jobs remain supported.
+For the latter, use `dotenvx run --strict -- <command>`.

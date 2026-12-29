@@ -18,3 +18,7 @@ Run `nix fmt`, `nix flake check -L` and `nix build`. Add new files to Git so Nix
 - In Zig, `zig build test` detects leaks with `std.testing.allocator`. After building, `nix develop -c time -v ./result/bin/app` shows peak memory.
 - After changing Bun dependencies, run `bun2nix -o bun.nix`.
 - Preview the UI with `nix run` and the API with `nix run .#api`. In a second shell, run `playwright screenshot --channel chromium http://127.0.0.1:3000 page.png`. Once the page has interactive elements, use `bombadil browser test --headless --time-limit=10s http://127.0.0.1:3000`.
+- Each shell includes Doppler and uses the installed fnox, with a Nix fallback.
+  For [project secrets](../README.md#project-secrets), edit the starter
+  [fnox.toml](shell/fnox.toml) and run `fnox exec -- <command>`.
+  Projects with no secrets need no login.

@@ -6,3 +6,5 @@
 /.direnv/
 /.env*
 /fnox.local.toml
+/.fnox.local.toml
+/doppler.local.toml

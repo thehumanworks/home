@@ -57,6 +57,7 @@
         default = p.mkShell {
           packages = with p; [
             direnv
+            doppler
             hk
             lean4
             tlaplus18
@@ -67,7 +68,10 @@
           ];
           UV_NO_SYNC = "1";
           UV_PROJECT_ENVIRONMENT = devEnv p;
-          shellHook = ''export PYTHONPATH="$PWD/src"'';
+          shellHook = ''
+            export PYTHONPATH="$PWD/src"
+            export PATH="$PATH:${p.fnox}/bin"
+          '';
         };
       });
       formatter = each (

@@ -4,6 +4,18 @@
   lib,
   ...
 }:
+let
+  credentials = ''
+    Use Doppler through fnox on the Mac, over SSH and in Codex Cloud.
+    Check project docs and variable names with `fnox env --describe --json`
+    before assuming access is missing. Verify with `fnox check`. Run only
+    the command that needs credentials with `fnox exec -- <command>`.
+    For proxy rules use `fnox proxy run -- <command>`. Respect project profiles
+    and add `-P deploy` only for a declared deploy profile when needed.
+    Keep existing encrypted .env workflows on `dotenvx run --strict -- <command>`.
+    Verify access read-only. Never print secrets or infer permission to deploy.
+  '';
+in
 {
   # The macOS XcodeBuildMCP plugin runs npx and its child uses /usr/bin/env node.
   home.packages = lib.optional pkgs.stdenv.hostPlatform.isDarwin (
@@ -17,6 +29,7 @@
   programs = {
     codex = {
       enable = true;
+      context = credentials;
       package = agents.codex;
 
       # Codex also writes project trust and plugin state to ~/.codex/config.toml.
@@ -30,6 +43,7 @@
 
     claude-code = {
       enable = true;
+      context = credentials;
       mutableSettings = true;
       package = agents.claude-code;
       settings = {
@@ -90,6 +104,7 @@
 
     pi-coding-agent = {
       enable = true;
+      context = credentials;
       mutableSettings = true;
       package = agents.pi;
 

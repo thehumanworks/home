@@ -15,6 +15,7 @@
         default = p.mkShell {
           packages = with p; [
             direnv
+            doppler
             hk
             lean4
             tlaplus18
@@ -24,6 +25,7 @@
             time
             (import ./hegel.nix p)
           ];
+          shellHook = ''export PATH="$PATH:${p.fnox}/bin"'';
         };
       });
       formatter = each (

@@ -42,6 +42,7 @@
         default = p.mkShell {
           packages = with p; [
             direnv
+            doppler
             hk
             lean4
             tlaplus18
@@ -55,7 +56,7 @@
           env = env p;
           shellHook = ''
             ${install p}
-            export PATH="$PWD/node_modules/.bin:$PATH"
+            export PATH="$PWD/node_modules/.bin:$PATH:${p.fnox}/bin"
           '';
         };
       });
