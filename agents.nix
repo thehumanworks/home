@@ -105,7 +105,7 @@ in
     pi-coding-agent = {
       enable = true;
       context = credentials;
-      mutableSettings = true;
+      mutableSettings = false;
       package = agents.pi;
 
       models.providers = {
@@ -140,6 +140,8 @@ in
           "npm:@nothumanwork/pi-persistent-reasoning@0.3.0"
           "npm:@sanity-labs/pi-mcp-events@0.2.1"
         ];
+        quietStartup = true;
+        collapseChangelog = true;
       };
     };
   };
