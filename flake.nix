@@ -1,50 +1,48 @@
 {
-  description = "Home Manager configuration of tomas";
+  description = "Tomas's standalone Home Manager environment";
 
-  inputs.nixpkgs.url = "https://flakehub.com/f/DeterminateSystems/nixpkgs-weekly/0.1";
+  nixConfig = {
+    extra-substituters = [ "https://cache.numtide.com" ];
+    extra-trusted-public-keys = [ "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=" ];
+  };
 
-  inputs.home-manager.url = "github:nix-community/home-manager";
-  inputs.home-manager.inputs.nixpkgs.follows = "nixpkgs";
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    home-manager = {
+      url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
-  inputs.catppuccin.url = "github:catppuccin/nix";
-  inputs.catppuccin.inputs.nixpkgs.follows = "nixpkgs";
-
-  inputs.nixvim.url = "github:nix-community/nixvim";
-  inputs.nixvim.inputs.nixpkgs.follows = "nixpkgs";
-
-  inputs.brain.url = "github:thehumanworks/brain";
-  inputs.brain.inputs.nixpkgs.follows = "nixpkgs";
-  inputs.brain.inputs.home-manager.follows = "home-manager";
-
-  # Releases are tagged off main, whose own version stays at 1.3.0, so follow the
-  # tags. `rebuild` moves this one to the latest release (modules/update-tny.py).
-  inputs.tny.url = "github:thehumanworks/tny/v1.3.28";
-  inputs.tny.inputs.nixpkgs.follows = "nixpkgs";
+    # Numtide builds its cache against its own nixpkgs revision.
+    llm-agents.url = "github:numtide/llm-agents.nix";
+  };
 
   outputs =
-    inputs@{ nixpkgs, home-manager, ... }:
+    {
+      nixpkgs,
+      home-manager,
+      llm-agents,
+      ...
+    }:
     let
-      mkHome =
-        homeName: system:
+      home =
+        system:
         home-manager.lib.homeManagerConfiguration {
-          pkgs = nixpkgs.legacyPackages.${system};
-          modules = [
-            inputs.brain.homeManagerModules.default
-            inputs.catppuccin.homeModules.catppuccin
-            inputs.nixvim.homeModules.nixvim
-            ./home.nix
-          ];
-          extraSpecialArgs = { inherit homeName inputs; };
+          pkgs = import nixpkgs {
+            inherit system;
+            config.allowUnfreePredicate = pkg: nixpkgs.lib.getName pkg == "1password-cli";
+          };
+          extraSpecialArgs.agents = llm-agents.packages.${system};
+          modules = [ ./home.nix ];
         };
     in
     {
       templates = import ./templates;
 
-      homeConfigurations = builtins.mapAttrs mkHome {
-        # Both Apple Silicon Macs use nh's default login-name lookup.
-        tomas = "aarch64-darwin";
-        "tomas@x86_64-linux" = "x86_64-linux";
-        "tomas@aarch64-linux" = "aarch64-linux";
+      homeConfigurations = {
+        tomas = home "aarch64-darwin";
+        "tomas@x86_64-linux" = home "x86_64-linux";
+        "tomas@aarch64-linux" = home "aarch64-linux";
       };
     };
 }

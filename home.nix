@@ -1,53 +1,55 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }:
-
 {
   imports = [
-    ./modules/aside.nix
-    ./modules/atuin.nix
-    ./modules/brain.nix
-    ./modules/claude.nix
-    ./modules/caffeinate.nix
-    ./modules/core.nix
-    ./modules/direnv.nix
-    ./modules/dev-tools.nix
-    ./modules/devin.nix
-    ./modules/fnox.nix
-    ./modules/git.nix
-    ./modules/nh.nix
-    ./modules/nixvim.nix
-    ./modules/pi.nix
-    ./modules/shell.nix
-    ./modules/tmux.nix
-    ./modules/tny.nix
+    ./agents.nix
+    ./fish.nix
+    ./git.nix
+    ./neovim.nix
+    ./secrets.nix
   ];
 
-  home.username = "tomas";
-  home.homeDirectory =
-    (if pkgs.stdenv.hostPlatform.isDarwin then "/Users/" else "/home/") + config.home.username;
-  home.stateVersion = "26.11"; # Please read the comment before changing.
-  # Keep earlier backups, even when an unmanaged dotfile reappears.
-  home.backupCommand = toString (
-    pkgs.writeShellScript "home-manager-backup" ''
-      base="$1.''${HOME_MANAGER_BACKUP_EXT:-backup}"
-      dest="$base"
-      n=0
-      while [[ -e "$dest" || -L "$dest" ]]; do
-        n=$((n + 1))
-        dest="$base.$n"
-      done
-      exec ${pkgs.coreutils}/bin/mv -T --update=none-fail -- "$1" "$dest"
-    ''
-  );
-
-  home.sessionVariables = {
-    EDITOR = "nvim";
-    CLOUDSDK_BILLING_QUOTA_PROJECT = "default-rodat";
-    CLOUDSDK_CORE_PROJECT = "default-rodat";
+  home = {
+    username = "tomas";
+    homeDirectory =
+      (if pkgs.stdenv.hostPlatform.isDarwin then "/Users/" else "/home/") + config.home.username;
+    stateVersion = "26.11";
+    packages = with pkgs; [
+      fd
+      fzf
+      jq
+      ripgrep
+    ];
+    sessionPath = [
+      "$HOME/.local/bin"
+      "$HOME/.nix-profile/bin"
+      "/nix/var/nix/profiles/default/bin"
+    ];
+    shell.enableBashIntegration = false;
+    shell.enableZshIntegration = false;
   };
 
-  # No programs.home-manager: nh (modules/nh.nix) does the switching, so the CLI is dead weight.
+  programs.home-manager.enable = true;
+
+  # Existing repositories use "use flake" in .envrc. Only Fish runs this hook.
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+  };
+
+  # This Mac mini hosts remote Rex sessions and would otherwise sleep after one minute.
+  launchd.agents.caffeinate = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        "/usr/bin/caffeinate"
+        "-is"
+      ];
+      KeepAlive = true;
+    };
+  };
 }

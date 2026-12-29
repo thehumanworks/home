@@ -1,0 +1,8 @@
+/.pi/brain/
+/.pi/worktrees/
+/result
+/result-*
+
+/.direnv/
+/.env*
+/fnox.local.toml

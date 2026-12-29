@@ -1,0 +1,131 @@
+{
+  agents,
+  pkgs,
+  lib,
+  ...
+}:
+{
+  # The macOS XcodeBuildMCP plugin runs npx and its child uses /usr/bin/env node.
+  home.packages = lib.optional pkgs.stdenv.hostPlatform.isDarwin (
+    pkgs.writeShellApplication {
+      name = "npx";
+      runtimeInputs = [ pkgs.nodejs_24 ];
+      text = ''exec npx "$@"'';
+    }
+  );
+
+  programs = {
+    codex = {
+      enable = true;
+      package = agents.codex;
+
+      # Codex also writes project trust and plugin state to ~/.codex/config.toml.
+      mutableSettings = true;
+      settings = {
+        model = "gpt-6.3-astra";
+        model_reasoning_effort = "persistent";
+        check_for_update_on_startup = false;
+      };
+    };
+
+    claude-code = {
+      enable = true;
+      mutableSettings = true;
+      package = agents.claude-code;
+      settings = {
+        model = "claude-opus-5-6";
+        # Used unless the Agent call or the subagent's own definition names a model.
+        env.CLAUDE_CODE_SUBAGENT_MODEL = "claude-sonnet-5-6";
+        attribution = {
+          commit = "";
+          pr = "";
+          sessionUrl = false;
+        };
+        modelSettings = {
+          "claude-opus-5-6".effortLevel = "high";
+          "claude-sonnet-5-6".effortLevel = "xhigh";
+          "claude-fable-5-2".effortLevel = "high";
+        };
+        switchModelsOnFlag = false;
+        effortLevel = "high";
+        advisorModel = "fable";
+        alwaysThinkingEnabled = true;
+        outputStyle = "Default";
+        showThinkingSummaries = true;
+        teammateDefaultModel = "claude-opus-5-6";
+
+        channelsEnabled = true;
+        claudeInChromeDefaultEnabled = false;
+        dialogExpiry = "60s";
+        enableArtifact = true;
+        enableWorkflows = true;
+        feedbackDrafts = "off";
+        feedbackSurveyRate = 0;
+        inputNeededNotifEnabled = false;
+        respectGitignore = true;
+        respondToBashCommands = false;
+        skipAutoPermissionPrompt = true;
+        skipDangerousModePermissionPrompt = true;
+        syncClaudeAiPlugins = true;
+        syncClaudeAiSkills = true;
+
+        promptCacheTtl = "1h";
+        subagentPromptcacheTtl = "1h";
+        autoCompactEnabled = true;
+        autoCompactWindow = 400000;
+        autoMemoryEnabled = true;
+        idleCompaction = true;
+
+        autoScrollEnabled = true;
+        bashEditDiffEnabled = true;
+        copyFullResponse = true;
+        editorMode = "vim";
+        spellcheck = true;
+        spinnerTipsEnabled = false;
+        terminalProgressBarEnabled = true;
+        theme = "auto";
+        tui = "fullscreen";
+      };
+    };
+
+    pi-coding-agent = {
+      enable = true;
+      mutableSettings = true;
+      package = agents.pi;
+
+      models.providers = {
+        openai.modelOverrides."gpt-6.3-astra".contextWindow = 300000;
+        openrouter.modelOverrides = {
+          "~anthropic/claude-fable-latest".contextWindow = 400000;
+          "~anthropic/claude-opus-latest".contextWindow = 400000;
+          "~anthropic/claude-sonnet-latest".contextWindow = 400000;
+        };
+        radius.modelOverrides."gemini-4-neon".contextWindow = 400000;
+      };
+
+      settings = {
+        defaultModel = "gpt-6.3-astra";
+        defaultProvider = "openai";
+        defaultThinkingLevel = "xhigh";
+        defaultProjectTrust = "always";
+        enabledModels = [
+          "openai/gpt-6.3-astra"
+          "openrouter/~anthropic/claude-fable-latest"
+          "openrouter/~anthropic/claude-opus-latest"
+          "openrouter/~anthropic/claude-sonnet-latest"
+          "radius/gemini-4-neon"
+        ];
+        compaction.enabled = true;
+        defaultTools = [ "+codemode" ];
+        # Pi installs extensions itself. Give it npm without adding it to PATH.
+        npmCommand = [ "${pkgs.nodejs_24}/bin/npm" ];
+        packages = [
+          "npm:@nothumanwork/pi-tps@0.1.0"
+          "npm:@nothumanwork/pi-worktree@0.1.0"
+          "npm:@nothumanwork/pi-persistent-reasoning@0.3.0"
+          "npm:@sanity-labs/pi-mcp-events@0.2.1"
+        ];
+      };
+    };
+  };
+}
