@@ -61,6 +61,11 @@ machine-specific overrides outside this checkout.
 
 ## Everyday use
 
+On macOS, run `rebuild` from any directory to switch to the configuration in
+`~/.config/home-manager`. Home Manager backs up conflicting files next to
+the originals with a suffix like `.before-hm-20261229-124500`. Use
+`rebuild --dry-run` to preview the switch.
+
 Only interactive terminal sessions hand off to Fish. Explicit commands,
 SSH commands, scripts and `nix develop` keep a conventional shell.
 Use **Ctrl-R** for history, **Tab** for completion, **z** to jump and
@@ -103,7 +108,7 @@ nix flake update llm-agents             # just the three agents
 nix flake update nixpkgs home-manager   # just the stable base
 nix flake check --all-systems --no-build
 home-manager build --flake .#tomas
-home-manager switch --flake .#tomas
+rebuild                                # macOS
 ```
 
 Choose one update line. Test the new environment and commit `flake.lock`

@@ -4,6 +4,19 @@
   pkgs,
   ...
 }:
+let
+  rebuild = pkgs.writeShellApplication {
+    name = "rebuild";
+    runtimeInputs = [
+      config.programs.home-manager.package
+      pkgs.coreutils
+    ];
+    text = ''
+      exec home-manager switch --flake "$HOME/.config/home-manager#${config.home.username}" \
+        -b "before-hm-$(date +%Y%m%d-%H%M%S)" "$@"
+    '';
+  };
+in
 {
   imports = [
     ./agents.nix
@@ -18,12 +31,15 @@
     homeDirectory =
       (if pkgs.stdenv.hostPlatform.isDarwin then "/Users/" else "/home/") + config.home.username;
     stateVersion = "26.11";
-    packages = with pkgs; [
-      fd
-      fzf
-      jq
-      ripgrep
-    ];
+    packages =
+      with pkgs;
+      [
+        fd
+        fzf
+        jq
+        ripgrep
+      ]
+      ++ lib.optional stdenv.hostPlatform.isDarwin rebuild;
     sessionPath = [
       "$HOME/.local/bin"
       "$HOME/.nix-profile/bin"
