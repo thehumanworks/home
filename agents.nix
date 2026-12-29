@@ -109,7 +109,7 @@ in
       package = agents.pi;
 
       models.providers = {
-        openai.modelOverrides."gpt-6.3-astra".contextWindow = 300000;
+        openai.modelOverrides."gpt-6.3-astra".contextWindow = 400000;
         openrouter.modelOverrides = {
           "~anthropic/claude-fable-latest".contextWindow = 400000;
           "~anthropic/claude-opus-latest".contextWindow = 400000;
