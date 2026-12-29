@@ -18,29 +18,40 @@ in each command below.
 | Linux x86-64 | `tomas@x86_64-linux` |
 | Linux ARM64 | `tomas@aarch64-linux` |
 
-For a multi-user installation, have the administrator add the following
-[official cache settings](https://github.com/numtide/llm-agents.nix#binary-cache)
-to the daemon configuration and restart the Nix daemon. Use
-`/etc/nix/nix.custom.conf` with [Determinate Nix](https://docs.determinate.systems/determinate-nix/)
-or `/etc/nix/nix.conf` with upstream Nix. For single-user Nix, add the same
-lines to `~/.config/nix/nix.conf` to cover future updates, or use
-`--accept-flake-config` for a single build. Keep signature checks enabled.
-
-```ini
-extra-substituters = https://cache.numtide.com
-extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=
-```
-
 ```sh
 git clone https://github.com/thehumanworks/home.git ~/.config/home-manager
 cd ~/.config/home-manager
+```
+
+Configure [Numtide's binary cache](https://github.com/numtide/llm-agents.nix#binary-cache)
+once per machine. On multi-user Nix the daemon must trust the cache and its
+signing key; accepting flake settings as a regular user cannot grant that
+trust. [numtide.conf](numtide.conf) adds both without replacing existing caches
+or disabling signature checks.
+
+On macOS with Determinate Nix, review the file, then run once when no
+builds are running:
+
+```sh
+sudo tee -a /etc/nix/nix.custom.conf < numtide.conf >/dev/null &&
+  sudo launchctl kickstart -k system/systems.determinate.nix-daemon
+```
+
+On Linux, append `numtide.conf` to `/etc/nix/nix.custom.conf` (Determinate)
+or `/etc/nix/nix.conf` (upstream) and restart the Nix daemon. For single-user
+Nix, append it to `~/.config/nix/nix.conf` instead.
+
+Check that `nix config show substituters` lists both `https://cache.nixos.org/`
+and `https://cache.numtide.com`.
+
+```sh
 # Use the matching attribute from the table. This example is for macOS.
-nix build --accept-flake-config '.#homeConfigurations.tomas.activationPackage'
+nix build '.#homeConfigurations.tomas.activationPackage'
 HOME_MANAGER_BACKUP_EXT=before-hm ./result/activate
 ```
 
 For example, on ARM Linux replace the build line with
-`nix build --accept-flake-config '.#homeConfigurations."tomas@aarch64-linux".activationPackage'`.
+`nix build '.#homeConfigurations."tomas@aarch64-linux".activationPackage'`.
 Use `home-manager switch --flake '.#tomas@aarch64-linux'` for later changes.
 
 Check the build output for copies from `https://cache.numtide.com`. If Nix
@@ -83,7 +94,9 @@ Node available only to that command. Language toolchains belong in projects.
 
 ## Change or recover
 
-From this directory, add new Nix files to Git before building.
+From this directory, add new Nix files to Git before building. The Git tree
+warning means the build includes uncommitted changes. To omit just that
+warning for a test build, append `--option warn-dirty false` to `home-manager build`.
 
 ```sh
 nix flake update llm-agents             # just the three agents
