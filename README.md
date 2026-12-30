@@ -96,6 +96,9 @@ Node available only to that command. Language toolchains belong in projects.
   The CLIs keep writable settings, OAuth sessions, trust decisions, hooks
   and local extensions. Back those up separately before moving machines.
   The flake declares model defaults, Pi model overrides and Pi packages.
+- [agents.nix](agents.nix) configures the `gateway` MCP server for all three
+  agents. Run `codex mcp login gateway` and `pi mcp login gateway` as needed.
+  In Claude Code, open `/mcp` and select `plugin:hm:gateway`.
 
 ## Change or recover
 

@@ -1,5 +1,6 @@
 {
   agents,
+  config,
   pkgs,
   lib,
   ...
@@ -26,9 +27,28 @@ in
     }
   );
 
+  # Pi has no enableMcpIntegration option. Keep its local servers and /mcp controls writable.
+  home.activation.piMcp = lib.hm.dag.entryAfter [ "linkGeneration" ] (
+    lib.hm.generators.mkImpureConfigMerger {
+      inherit pkgs;
+      format = "json";
+      empty = "{}";
+      mode = "600";
+      path = "${config.programs.pi-coding-agent.configDir}/mcp.json";
+      staticSettings = config.xdg.configFile."mcp/mcp.json".source;
+      jqOperation = "$dynamic | .mcpServers += $static.mcpServers";
+    }
+  );
+
   programs = {
+    mcp = {
+      enable = true;
+      servers.gateway.url = "https://gateway.fastmcp.app/mcp";
+    };
+
     codex = {
       enable = true;
+      enableMcpIntegration = true;
       context = credentials;
       package = agents.codex;
 
@@ -43,6 +63,7 @@ in
 
     claude-code = {
       enable = true;
+      enableMcpIntegration = true;
       context = credentials;
       mutableSettings = true;
       package = agents.claude-code;
