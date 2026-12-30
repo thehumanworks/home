@@ -56,8 +56,35 @@ in
       mutableSettings = true;
       settings = {
         model = "gpt-6.3-astra";
-        model_reasoning_effort = "persistent";
+        model_reasoning_effort = "high";
         check_for_update_on_startup = false;
+
+        features = {
+          tui_dots = true;
+          shell_snapshot_v2 = true;
+          utc_environment_date = true;
+          wake_on_agent_messages = true;
+          prefer_search_mcp = true;
+          request_permissions_tool = true;
+          mcp_2026_07_28 = true;
+          local_thread_store_compression = true;
+          multi_agent_v2_dynamic_tools = true;
+          file_backed_tool_audio = true;
+          executor_capability_discovery_v2 = true;
+          default_mode_request_user_input = true;
+          enable_mcp_apps = true;
+          agent_message_board = true;
+          agent_message_board_mcp = true;
+          async_compaction = true;
+          artifact = true;
+          code_mode = true;
+          code_mode_prewarm = true;
+          code_mode_tool_search = true;
+          code_mode_schema_composition = true;
+          codex_apps_mcp_2026_07_28 = true;
+          compact_filesystem_context = true;
+          config_tools = true;
+        };
       };
     };
 
