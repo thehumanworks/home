@@ -27,6 +27,22 @@ in
     }
   );
 
+  # Let Codex manage the Git marketplace and its plugin cache alongside mutable settings.
+  home.activation.codexPlugins = lib.hm.dag.entryAfter [ "codexMutableSettings" ] ''
+    (
+      export PATH="${lib.makeBinPath [ agents.codex config.programs.git.package pkgs.jq ]}:$PATH"
+      if ! codex plugin marketplace list --json |
+        jq -e 'any(.marketplaces[]; .name == "nothumancode-plugins")' >/dev/null; then
+        run codex plugin marketplace add nothumancode/plugins
+      fi
+
+      if ! codex plugin list --marketplace nothumancode-plugins --json |
+        jq -e 'any(.installed[]; .name == "engineering" and .enabled)' >/dev/null; then
+        run codex plugin add engineering@nothumancode-plugins
+      fi
+    )
+  '';
+
   # Pi has no enableMcpIntegration option. Keep its local servers and /mcp controls writable.
   home.activation.piMcp = lib.hm.dag.entryAfter [ "linkGeneration" ] (
     lib.hm.generators.mkImpureConfigMerger {
@@ -56,8 +72,13 @@ in
       mutableSettings = true;
       settings = {
         model = "gpt-6.3-astra";
-        model_reasoning_effort = "high";
+        model_reasoning_effort = "persistent";
         check_for_update_on_startup = false;
+        agents = {
+          max_concurrent_threads_per_session = 192;
+          default_subagent_model = "gpt-6.3-astra";
+          default_subagent_reasoning_effort = "high";
+        };
 
         features = {
           tui_dots = true;
